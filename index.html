@@ -1,322 +1,567 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Reading Log FRQ</title>
+<title>Breakout: The Stolen Map</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Layout: single reading column like an AP exam booklet; sticky timer bar once started; solutions + self-score rubric unlock at the end. */
-:root {
-  --bg: #f3f4fb;
-  --paper: #ffffff;
-  --ink: #161a3a;
-  --muted: #5a6190;
-  --line: #d9dcef;
-  --accent: #2537b8;
-  --gold: #b8860b;
-  --code-bg: #f0f1fa;
-  --good: #1d8a5b;
-  --warn: #c2410c;
-  --f-display: "Archivo Black", "Arial Black", Impact, sans-serif;
-  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
-  --f-code: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0d1238; --paper: #151c4f; --ink: #eef1ff; --muted: #a6afe3; --line: #2c3680;
-  --accent: #8fa0ff; --gold: #f4c542; --code-bg: #0a0f2e; --good: #3ecf8e; --warn: #ff8a5b; color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --bg: #0d1238; --paper: #151c4f; --ink: #eef1ff; --muted: #a6afe3; --line: #2c3680;
-  --accent: #8fa0ff; --gold: #f4c542; --code-bg: #0a0f2e; --good: #3ecf8e; --warn: #ff8a5b; color-scheme: dark; }
-* { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.55;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 0 48px;
-}
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.col { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-header.top { padding-top: 28px; display: flex; flex-direction: column; gap: 4px; }
-.eyebrow { font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; }
-h1 { font-family: var(--f-display); font-size: clamp(1.9rem, 5vw, 2.8rem); margin: 0; line-height: 1.1; text-wrap: balance; }
-h2 { font-family: var(--f-display); font-size: 1.35rem; margin: 0; }
-h3 { margin: 0; font-size: 1.05rem; }
-p { margin: 0; max-width: 68ch; }
-.card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-code { font-family: var(--f-code); font-size: .9em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
-pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-family: var(--f-code); font-size: .92rem; line-height: 1.5; }
-pre .tag { display: block; color: var(--muted); font-size: .8em; margin-bottom: 4px; }
-ul.steps { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
-button { font: inherit; cursor: pointer; }
-.btn { border: 1.5px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px; padding: 9px 16px; font-weight: 700; }
-.btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
-.btn.big { font-size: 1.15rem; padding: 12px 22px; align-self: flex-start; }
-.btn:disabled { opacity: .45; cursor: default; }
-.btn:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
-.timer-bar {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
-  padding-block: 10px; display: flex; flex-direction: column; gap: 8px;
-}
-.timer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.clock { font-family: var(--f-display); font-size: 2rem; font-variant-numeric: tabular-nums; }
-.clock.low { color: var(--warn); }
-.track { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
-.fill { height: 100%; background: var(--accent); width: 100%; transition: width 1s linear; }
-.part-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; }
-.pts { color: var(--muted); font-weight: 700; font-size: .9rem; }
-textarea {
-  width: 100%; min-height: 220px; resize: vertical; font-family: var(--f-code); font-size: .95rem; line-height: 1.5;
-  background: var(--code-bg); color: var(--ink); border: 1.5px solid var(--line); border-radius: 8px; padding: 12px; tab-size: 4;
-}
-.hints { display: flex; flex-direction: column; gap: 8px; }
-.hint { border-left: 3px solid var(--gold); padding: 6px 12px; background: var(--code-bg); border-radius: 0 6px 6px 0; }
-.note { color: var(--muted); font-size: .95rem; }
-.rubric { display: flex; flex-direction: column; gap: 8px; }
-.rubric label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
-.rubric input { width: 20px; height: 20px; margin-top: 3px; flex-shrink: 0; accent-color: var(--good); }
-.score { font-family: var(--f-display); font-size: 1.6rem; color: var(--good); }
-.yours { color: var(--muted); }
-.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.compare > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-@media (max-width: 680px) { .compare { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+/* VOICE occasion: a classroom breakout game, readable from the back of the room
+   IDEA a ship's evidence locker: torn notes, a manifest, a sketch of the cove, and a box of real padlocks
+   PICTURE the cove sketch students must study and count, plus the lock box itself
+   COLOUR deep sea teal ground, parchment evidence, gold for open locks, brick red accents
+   TYPE Pirata One for titles, Alegreya Sans for text, JetBrains Mono for code
+   LAYOUT tabs across the top like file folders, one evidence page at a time; lock box is a grid of padlocks */
+:root{color-scheme:dark;--sea:#0c3a46;--deep:#072a33;--line:#1f6272;--parch:#f4e8cc;--parch2:#eadbb6;--ink:#2a1c0e;--ink2:#5b4630;--gold:#f2b632;--red:#b8372a;--green:#2f7d4f;--code:#0b2229;--codeink:#e8f1ee}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sea);color:var(--parch);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:20px 10px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font:400 clamp(36px,5vw,56px)/1 "Pirata One",serif;margin:0;color:var(--gold)}
+.sub{margin:4px 0 0;color:#cfe3e0}
+.stats{display:flex;gap:10px}
+.stat{background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:6px 14px;text-align:right}
+.stat b{display:block;font:600 28px/1.1 "JetBrains Mono",monospace;white-space:nowrap}
+.stat span{font-size:13px;color:#a9c9c6}
+.stat.low b{color:#ff9b8a}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+nav button{font:700 16px "Alegreya Sans",sans-serif;padding:10px 16px;border:0;border-radius:10px 10px 0 0;background:#155566;color:#d8ebe8;cursor:pointer;min-height:44px}
+nav button:hover{background:#1b6578}
+nav button.on{background:var(--parch);color:var(--ink)}
+nav button.box{background:#7a2a1f;color:#ffe2b8}
+nav button.box.on{background:var(--gold);color:var(--ink)}
+nav button:disabled{opacity:.4;cursor:default}
+.page{background:var(--parch);color:var(--ink);border-radius:0 12px 12px 12px;padding:clamp(18px,3vw,32px);margin-bottom:24px;box-shadow:inset 0 0 0 1px #d6c393,inset 0 0 70px rgba(150,110,40,.18)}
+.page h2{font:400 clamp(32px,3.4vw,44px)/1.05 "Pirata One",serif;margin:0 0 6px}
+.page h3{font:800 19px "Alegreya Sans",sans-serif;margin:18px 0 6px}
+.page p{margin:8px 0;max-width:70ch}
+.two{display:grid;gap:20px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:14px 16px;margin:6px 0 12px;font:15px/1.5 "JetBrains Mono",monospace;overflow-x:auto}
+.kw{color:#ffc66d}.st{color:#a5e08f}.nm{color:#8fd3ff}.cm{color:#8fa9a6;font-style:italic}
+code{font-family:"JetBrains Mono",monospace;font-size:.92em;background:var(--parch2);padding:1px 5px;border-radius:4px}
+.file{background:#fffaf0;border:1px solid #cdb98a;border-radius:8px;overflow:hidden}
+.file .fh{background:var(--parch2);padding:6px 12px;font:600 14px "JetBrains Mono",monospace;color:var(--ink2)}
+.file ol{margin:0;padding:10px 12px 10px 48px;font:16px/1.7 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.file li::marker{color:#a08a60;font-size:13px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:#fffaf0;border-radius:8px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid #e0cfa3;white-space:nowrap}
+th{background:var(--parch2);font-size:15px}
+td.n{font-variant-numeric:tabular-nums;text-align:right}
+.note{background:#fbf2da;border-left:4px solid var(--gold);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.hintrow{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button.b{font:700 17px "Alegreya Sans",sans-serif;padding:10px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--parch);cursor:pointer;min-height:46px}
+button.b:hover{background:#4a321a}
+button.b.ghost{background:transparent;color:var(--ink)}
+button.b.ghost:hover{background:var(--parch2)}
+.cove{position:relative;aspect-ratio:1000/560;border-radius:10px;overflow:hidden;border:2px solid #8a6a35;margin:10px 0}
+.cove svg{position:absolute;inset:0;width:100%;height:100%}
+#bottle{cursor:pointer}
+#bottle:hover path{filter:brightness(1.2)}
+.modal{position:fixed;inset:0;background:rgba(4,20,25,.75);display:grid;place-items:center;padding:16px;z-index:5}
+.modal .card{background:#f9efd5;color:var(--ink);max-width:720px;width:100%;max-height:90vh;overflow:auto;border-radius:10px;padding:22px;box-shadow:0 0 0 6px #c9b073}
+.cipher{font:400 52px/1 "Pirata One",serif;letter-spacing:.3em;text-align:center;margin:10px 0;color:#5a1d12}
+.alpha{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;font:13px "JetBrains Mono",monospace;text-align:center;margin:8px 0}
+.alpha div{background:#fffaf0;border:1px solid #d8c79c;border-radius:4px;padding:2px 0}
+.alpha b{display:block;font-size:16px}
+.scraps{display:grid;gap:16px}
+@media(min-width:900px){.scraps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pile,.built{min-height:120px;background:#efe0bb;border:2px dashed #bfa56c;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.built{background:#fffaf0;border-style:solid}
+.scrap{display:flex;gap:10px;align-items:stretch;background:var(--code);color:var(--codeink);border:0;border-radius:6px;padding:0;cursor:pointer;text-align:left;font:15px/1.45 "JetBrains Mono",monospace;clip-path:polygon(0 0,100% 4%,99% 100%,1% 96%)}
+.scrap .tag{background:var(--gold);color:var(--ink);font:400 24px "Pirata One",serif;padding:6px 12px;display:grid;place-items:center}
+.scrap pre{margin:0;padding:8px 10px;background:none;white-space:pre;overflow-x:auto}
+.locks{align-items:start;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.lock{background:#fffaf0;border:2px solid #cdb98a;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.lock.open{background:#e8f3e6;border-color:var(--green)}
+.lock h3{margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lock h3 span{font:700 13px "Alegreya Sans",sans-serif;color:#fff;background:var(--ink2);padding:3px 9px;border-radius:20px}
+.lock.open h3 span{background:var(--green)}
+.shackle{width:54px;height:40px;margin:0 auto -14px;border:9px solid #8d8d8d;border-bottom:0;border-radius:30px 30px 0 0;transition:transform .4s}
+.lock.open .shackle{transform:translate(14px,-12px) rotate(18deg);border-color:var(--green)}
+.body{background:#3b2a17;border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.dpad{display:grid;grid-template-columns:repeat(3,48px);gap:6px}
+.dpad button,.wheel button{background:#5a4128;color:#ffe9c4;border:0;border-radius:8px;height:48px;font:700 22px sans-serif;cursor:pointer}
+.dpad button:hover,.wheel button:hover{background:#6e5032}
+.seq{display:flex;gap:6px;min-height:44px;width:100%;justify-content:center}
+.seq i{width:40px;height:40px;border-radius:8px;background:#20160b;color:var(--gold);display:grid;place-items:center;font:700 22px sans-serif;font-style:normal}
+.dot{width:54px;height:54px;border-radius:50%;border:4px solid #20160b;cursor:pointer}
+.wheel{display:flex;flex-direction:column;gap:4px;width:56px}
+.wheel button{height:34px;font-size:15px}
+.wheel b{background:#20160b;color:var(--gold);font:600 30px/52px "JetBrains Mono",monospace;text-align:center;border-radius:6px}
+.lock input{width:100%;font:600 26px "JetBrains Mono",monospace;letter-spacing:.3em;text-transform:uppercase;text-align:center;padding:8px;border-radius:8px;border:2px solid #20160b;background:#20160b;color:var(--gold)}
+.lock input:focus{outline:3px solid var(--gold)}
+.lock .acts{display:flex;gap:8px;justify-content:flex-end}
+.msg{font-weight:700;min-height:1.4em;margin:0}
+.msg.bad{color:var(--red)}
+.msg.good{color:var(--green)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.win{display:grid;gap:18px;align-items:center;margin-bottom:18px;background:#fbf2da;border-radius:12px;padding:18px}
+@media(min-width:760px){.win{grid-template-columns:240px minmax(0,1fr)}}
+.report{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin:10px 0}
+.report div{background:#fffaf0;border-radius:8px;padding:8px 12px}
+.report b{display:block;font:600 24px "JetBrains Mono",monospace;white-space:nowrap}
+.report span{font-size:14px;color:var(--ink2)}
+.rules li{margin-bottom:6px}
+.start{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.start input{flex:1 1 200px;font:600 19px "Alegreya Sans",sans-serif;padding:10px 12px;border-radius:8px;border:2px solid var(--ink2);background:#fffaf0}
+footer{padding-block:0 30px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:#a9c9c6;font-size:15px}
+footer button{font:600 15px "Alegreya Sans",sans-serif;background:transparent;border:1px solid var(--line);color:#cfe3e0;border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+.keybox{background:var(--deep);border-radius:12px;padding:16px 18px;margin-bottom:30px}
+.keybox h3{font:400 28px "Pirata One",serif;margin:0 0 8px;color:var(--gold)}
+.keybox li{margin-bottom:12px}
+.keybox small{display:block;color:#a9c9c6}
+.keybox code{background:none;color:var(--gold)}
+@media(max-width:600px){nav button{padding:8px 10px;font-size:15px}.cipher{font-size:38px}.alpha{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.shackle{transition:none}}
 </style>
 
-<div class="col">
-  <header class="top">
-    <span class="eyebrow">AP CSA · 10-minute warm-up</span>
-    <h1>Reading Log FRQ</h1>
-    <p class="note">Arrays &amp; File I/O · Part A + Part B · 9 points</p>
-  </header>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Breakout: The Stolen Map</h1>
+    <p class="sub">Someone aboard the <i>Null Pointer</i> stole the treasure map. Open all six locks before the tide turns.</p>
+  </div>
+  <div class="stats">
+    <div class="stat" id="stTime"><b id="tClock">45:00</b><span>Tide clock</span></div>
+    <div class="stat"><b id="tOpen">0/6</b><span id="tCrew">Locks open</span></div>
+  </div>
+</header>
 
-  <section class="card" id="startCard">
-    <h2>Before you start</h2>
-    <ul class="steps">
-      <li>You get <strong>10 minutes</strong> for both parts. Aim for about 5 minutes each.</li>
-      <li>Write your code on paper or type it in the boxes. Either is fine.</li>
-      <li>Stuck? Each part has two hints. Try without them first.</li>
-      <li>When time runs out (or you click <strong>I'm done</strong>), the solutions and scoring guide unlock. Score yourself honestly.</li>
-    </ul>
-    <button class="btn primary big" id="startBtn" type="button">Start the 10-minute timer</button>
-  </section>
+<nav id="nav">
+  <button data-tab="brief">Briefing</button>
+  <button data-tab="log">Captain's Log</button>
+  <button data-tab="manifest">Harbor Manifest</button>
+  <button data-tab="cove">The Cove</button>
+  <button data-tab="scraps">Code Scraps</button>
+  <button data-tab="crew">Crew Roster</button>
+  <button data-tab="box" class="box">Lock Box</button>
+</nav>
 
-  <div class="timer-bar" id="timerBar" hidden>
-    <div class="timer-inner">
-      <span class="clock" id="clock">10:00</span>
-      <div class="row">
-        <button class="btn primary" id="doneBtn" type="button">I'm done, show solutions</button>
-      </div>
+<section class="page" data-page="brief">
+  <div class="two">
+    <div>
+      <h2>Briefing</h2>
+      <p>Last night someone slipped into the captain's cabin and stole the map to the hoard. Before he locked himself in the brig in shame, the captain sealed his sea chest with six locks. Every clue you need is in this evidence locker.</p>
+      <ol class="rules">
+        <li>The evidence tabs hold notes, files, a sketch and code. <b>No tab says which lock it opens.</b> Work that out from the lock types.</li>
+        <li>Trace everything by hand. No running Java!</li>
+        <li>The locks can be opened in any order, so split up the work.</li>
+        <li>Each tab has one hint card. Reading it drains <b>2 minutes</b> from the tide clock. A wrong try on a lock drains <b>15 seconds</b>.</li>
+        <li>Open all six before the clock hits 0:00.</li>
+      </ol>
+      <form class="start" id="fStart"><input id="crew" maxlength="30" placeholder="Crew name" autocomplete="off" aria-label="Crew name"><button class="b" type="submit">Start the clock</button></form>
+      <p id="started" hidden></p>
     </div>
-    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="note" style="margin:0">
+      <h3 style="margin-top:0">The sea chest has</h3>
+      <p>a direction lock (4 moves) · a color lock (4 colors) · a 3-digit number lock · a 5-letter word lock · a 6-letter word lock · a 7-letter word lock</p>
+      <h3>Topics aboard</h3>
+      <p>Math and casting · String methods · boolean logic · loops · classes and static · arrays · inheritance</p>
+    </div>
   </div>
+</section>
 
-  <div id="work" hidden class="col" style="padding:0">
-    <section class="card">
-      <h2>The scenario</h2>
-      <p>A school library keeps a reading log in a text file. The first line is the number of books, <code>n</code>. Each of the next <code>n</code> lines holds a book title and its page count, separated by a comma. Titles may contain spaces.</p>
-      <pre><span class="tag">books.txt</span>5
-Dune,412
-Hatchet,186
-The Giver,240
-Holes,233
-Coraline,162</pre>
-      <p class="note">Assume <code>java.io.File</code>, <code>java.io.IOException</code>, and <code>java.util.Scanner</code> are imported, and that the file is formatted correctly.</p>
-    </section>
-
-    <section class="card">
-      <div class="part-head"><h2>Part A</h2><span class="pts">5 points · ~5 min</span></div>
-      <p>Write <code>readPages</code>. It reads the file and returns an array of the page counts, in the order they appear.</p>
-      <pre>public static int[] readPages(String fileName) throws IOException</pre>
-      <p class="note">Example: <code>readPages("books.txt")</code> returns <code>{412, 186, 240, 233, 162}</code></p>
-      <label class="note" for="ansA">Your code (optional if you're writing on paper)</label>
-      <textarea id="ansA" spellcheck="false" placeholder="public static int[] readPages(String fileName) throws IOException {&#10;    &#10;}"></textarea>
-      <div class="hints" id="hintsA"></div>
-      <button class="btn" type="button" data-hint="A" id="hintBtnA">Show a hint</button>
-    </section>
-
-    <section class="card">
-      <div class="part-head"><h2>Part B</h2><span class="pts">4 points · ~5 min</span></div>
-      <p>Write <code>longestStreak</code>. It returns the length of the longest run of <em>consecutive</em> books that each have at least <code>min</code> pages. If no book has at least <code>min</code> pages, return 0.</p>
-      <pre>public static int longestStreak(int[] pages, int min)</pre>
-      <p class="note">Example: with <code>pages = {412, 186, 240, 233, 162}</code> and <code>min = 200</code>, the method returns <code>2</code> (240 and 233 are back to back).</p>
-      <label class="note" for="ansB">Your code (optional if you're writing on paper)</label>
-      <textarea id="ansB" spellcheck="false" placeholder="public static int longestStreak(int[] pages, int min) {&#10;    &#10;}"></textarea>
-      <div class="hints" id="hintsB"></div>
-      <button class="btn" type="button" data-hint="B" id="hintBtnB">Show a hint</button>
-    </section>
+<section class="page" data-page="log" hidden>
+  <h2>Captain's Log</h2>
+  <p>The captain's last log entries were found in his cabin. The first mate swears the captain always ran them through this method to set a course.</p>
+  <div class="two">
+    <div>
+      <div class="file"><div class="fh">captainslog.txt</div><ol start="0">
+<li>Fog. *S</li><li>Sighted gulls, steered *E by noon</li><li>Rum low</li><li>Bosun says *W</li><li>Turned *N ok</li><li>Storm! held course *N through it</li><li>Mended sails, *S*E ahead</li><li>Land ho, bearing *W</li></ol></div>
+      <svg viewBox="0 0 220 220" width="190" height="190" style="display:block;margin:14px auto 0" aria-label="Compass rose: N up, E right, S down, W left">
+        <circle cx="110" cy="110" r="78" fill="#fffaf0" stroke="#8a6a35" stroke-width="3"/>
+        <path d="M110 40 L124 110 L110 180 L96 110Z" fill="#7a2a1f"/><path d="M40 110 L110 96 L180 110 L110 124Z" fill="#3b2a17"/>
+        <g font-family="Pirata One" font-size="28" fill="#2a1c0e" text-anchor="middle"><text x="110" y="26">N</text><text x="110" y="214">S</text><text x="204" y="119">E</text><text x="16" y="119">W</text></g>
+      </svg>
+    </div>
+    <div>
+      <pre data-code>// log holds the lines of captainslog.txt, in order
+public static String[] readCourse(String[] log)
+{
+   String[] course = new String[4];
+   int found = 0;
+   for (int i = 0; i &lt; log.length &amp;&amp; found &lt; 4; i++)
+   {
+      String line = log[i];
+      int star = line.indexOf("*");
+      if (star &gt;= 0 &amp;&amp; line.length() &gt; 12)
+      {
+         course[found] = line.substring(star + 1, star + 2);
+         found++;
+      }
+   }
+   return course;
+}</pre>
+      <p class="note">Scrawled in the margin: <i>"Steer by the rose, not by the words."</i></p>
+    </div>
   </div>
+  <div class="hintrow" data-hint="log"></div>
+</section>
 
-  <div id="results" hidden class="col" style="padding:0">
-    <section class="card">
-      <h2 id="resultsTitle">Time's up. Score yourself.</h2>
-      <p>Compare your code to the sample solution, then check each point you earned. Your code doesn't need to match exactly; any correct approach earns the point.</p>
-      <div class="row"><span class="score" id="score">0 / 9</span><span class="note" id="hintNote"></span></div>
-    </section>
+<section class="page" data-page="manifest" hidden>
+  <h2>Harbor Manifest</h2>
+  <p>Four ships left port the morning the map vanished. Each one flew a signal flag, and the harbor master raised a matching flag on the chest's color lock for every ship <b>in the order they left port</b>.</p>
+  <div class="two">
+    <div>
+      <div class="scroll"><table>
+        <thead><tr><th>Ship</th><th>Crew</th><th>Rum (barrels)</th><th>Storm on route</th><th>Departed</th></tr></thead>
+        <tbody>
+          <tr><td>Wren</td><td class="n">24</td><td class="n">30</td><td>no</td><td class="n">9:40</td></tr>
+          <tr><td>Gull</td><td class="n">18</td><td class="n">12</td><td>yes</td><td class="n">7:15</td></tr>
+          <tr><td>Marlin</td><td class="n">25</td><td class="n">40</td><td>yes</td><td class="n">11:05</td></tr>
+          <tr><td>Osprey</td><td class="n">15</td><td class="n">10</td><td>no</td><td class="n">8:30</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Storm on route means <code>storm</code> is <code>true</code>.</p>
+    </div>
+    <pre data-code>public static String signal(int crew, int rum,
+                            boolean storm)
+{
+   if (storm &amp;&amp; crew &gt; 20)
+   {
+      return "red";
+   }
+   else if (!storm &amp;&amp; rum / crew * 2 &gt;= 1)
+   {
+      return "green";
+   }
+   else if (crew % 2 == 0 || rum &gt; 30)
+   {
+      return "blue";
+   }
+   return "yellow";
+}</pre>
+  </div>
+  <div class="hintrow" data-hint="manifest"></div>
+</section>
 
-    <section class="card">
-      <h2>Part A solution</h2>
-      <div class="compare">
-        <div><h3 class="yours">Your code</h3><pre id="mineA"></pre></div>
-        <div><h3>Sample solution</h3><pre>public static int[] readPages(String fileName)
-        throws IOException {
-    Scanner in = new Scanner(new File(fileName));
-    int n = in.nextInt();
-    in.nextLine();   // finish the first line
-    int[] pages = new int[n];
-    for (int i = 0; i &lt; n; i++) {
-        String[] parts = in.nextLine().split(",");
-        pages[i] = Integer.parseInt(parts[1]);
-    }
-    in.close();
-    return pages;
-}</pre></div>
-      </div>
-      <div class="rubric" data-part="A">
-        <label><input type="checkbox" data-pt> Creates a <code>Scanner</code> from a <code>new File(fileName)</code></label>
-        <label><input type="checkbox" data-pt> Reads <code>n</code> and creates an <code>int</code> array of size <code>n</code></label>
-        <label><input type="checkbox" data-pt> Deals with the leftover first line (an extra <code>nextLine()</code>, or reads line 1 with <code>Integer.parseInt(in.nextLine())</code>)</label>
-        <label><input type="checkbox" data-pt> Reads each book line with <code>nextLine()</code>, splits on the comma, and uses <code>Integer.parseInt</code> on the page count</label>
-        <label><input type="checkbox" data-pt> Stores every count in the right index and returns the array</label>
-      </div>
-      <p class="note"><strong>Common trap:</strong> using <code>next()</code> to read a line. "The Giver,240" has a space, so <code>next()</code> only returns "The". Forgetting the extra <code>nextLine()</code> makes the first book line come back as "" and <code>parts[1]</code> crashes.</p>
-    </section>
+<section class="page" data-page="cove" hidden>
+  <h2>The Cove</h2>
+  <p>The lookout sketched the cove where the thief came ashore. The quartermaster's tally of the sketch goes straight into his favorite method, and the result is a combination. Study the sketch carefully. <b>Not everything in it is about counting.</b></p>
+  <div class="cove"><svg viewBox="0 0 1000 560" id="coveSvg" role="img" aria-label="Sketch of a cove with gulls, an island, sea, a beach and objects on the sand"></svg></div>
+  <div class="two">
+    <pre data-code>int[] haul = {gulls, barrels, palmTrees, crabs};
+int combo = mystery(haul);</pre>
+    <pre data-code>public static int mystery(int[] arr)
+{
+   int result = 0;
+   for (int i = arr.length - 1; i &gt; 0; i--)
+   {
+      if (arr[i] &gt; arr[i - 1])
+      {
+         result = result * 10 + arr[i];
+      }
+      else
+      {
+         arr[i - 1] -= arr[i];
+         result = result * 10 + arr[i - 1];
+      }
+   }
+   return result;
+}</pre>
+  </div>
+  <div class="hintrow" data-hint="cove"></div>
+</section>
 
-    <section class="card">
-      <h2>Part B solution</h2>
-      <div class="compare">
-        <div><h3 class="yours">Your code</h3><pre id="mineB"></pre></div>
-        <div><h3>Sample solution</h3><pre>public static int longestStreak(int[] pages, int min) {
-    int best = 0;
-    int run = 0;
-    for (int p : pages) {
-        if (p &gt;= min) {
-            run++;
-            if (run &gt; best) {
-                best = run;
-            }
-        } else {
-            run = 0;
-        }
-    }
-    return best;
-}</pre></div>
-      </div>
-      <div class="rubric" data-part="B">
-        <label><input type="checkbox" data-pt> Visits every element with no out-of-bounds access</label>
-        <label><input type="checkbox" data-pt> Compares each count to <code>min</code> using <code>&gt;=</code> ("at least")</label>
-        <label><input type="checkbox" data-pt> Adds to the current run, and resets it to 0 when a book is too short</label>
-        <label><input type="checkbox" data-pt> Keeps the largest run seen and returns it (0 if no book qualifies)</label>
-      </div>
-      <p class="note"><strong>Common traps:</strong> starting <code>best</code> or <code>run</code> at 1 (wrong when no book qualifies), only updating <code>best</code> inside the <code>else</code> (misses a streak at the end of the array), or comparing <code>pages[i]</code> to <code>pages[i + 1]</code>.</p>
-    </section>
+<section class="page" data-page="scraps" hidden>
+  <h2>Code Scraps</h2>
+  <p>The navigator's method was torn to pieces in the struggle. <code>maxGap</code> should return the largest difference between any two <b>neighboring</b> values in the array (for {4, 9, 2, 6} it returns 7). Rebuild it. <b>Three scraps are fakes planted by the thief.</b> Click a scrap to move it, then read the tags from top to bottom.</p>
+  <pre data-code>public static int maxGap(int[] arr)
+{</pre>
+  <div class="scraps">
+    <div><h3>Torn scraps</h3><div class="pile" id="pile"></div></div>
+    <div><h3>Rebuilt method</h3><div class="built" id="built"></div></div>
+  </div>
+  <pre data-code>}</pre>
+  <div class="hintrow" data-hint="scraps"></div>
+</section>
 
-    <section class="card">
-      <h2>Done early?</h2>
-      <p>Trace your Part B code with <code>min = 150</code>. It should return 5. Then try <code>min = 500</code>. It should return 0.</p>
-      <button class="btn" type="button" id="resetBtn">Start over</button>
-    </section>
+<section class="page" data-page="crew" hidden>
+  <h2>Crew Roster</h2>
+  <p>Five crew members were near the cabin. Each swore an alibi. A <code>true</code> alibi clears a pirate. <b>Exactly one alibi is false</b>, and that pirate stole the map.</p>
+  <div class="two">
+    <pre data-code>public class Pirate
+{
+   private String name;
+   private int gold;
+
+   public Pirate(String n, int g)
+   {
+      name = n;
+      gold = g;
+   }
+   public String getName() { return name; }
+   public int report()     { return gold; }
+   public boolean alibi()  { return gold &gt; 10; }
+}
+
+public class Gunner extends Pirate
+{
+   private int shots;
+
+   public Gunner(String n, int g, int s)
+   {
+      super(n, g + s);
+      shots = s;
+   }
+   public boolean alibi()
+   {
+      return super.alibi() &amp;&amp; shots % 2 == 0;
+   }
+}</pre>
+    <div>
+      <pre data-code>public class Lookout extends Pirate
+{
+   public Lookout(String n, int g)
+   {
+      super(n, g);
+   }
+   public int report()
+   {
+      return super.report() * 2;
+   }
+   public boolean alibi()
+   {
+      return !super.alibi() || report() &gt; 50;
+   }
+}</pre>
+      <pre data-code>// the crew near the cabin
+Pirate  drake = new Pirate("DRAKE", 12);
+Gunner  flint = new Gunner("FLINT", 30, 7);
+Gunner  bonny = new Gunner("BONNY", 8, 4);
+Lookout vance = new Lookout("VANCE", 30);
+Lookout teach = new Lookout("TEACH", 5);</pre>
+    </div>
+  </div>
+  <div class="hintrow" data-hint="crew"></div>
+</section>
+
+<section class="page" data-page="box" hidden>
+  <div id="win"></div>
+  <h2>The Sea Chest</h2>
+  <p>Six locks. Every one has to open.</p>
+  <div class="locks" id="locks"></div>
+</section>
+
+<footer>
+  <button id="bKey" type="button">Captain's key (teacher)</button>
+  <button id="bReset" type="button">Reset this device</button>
+  <span id="resetAsk" hidden>Wipe this crew's progress? <button id="bYes" type="button">Yes, reset</button> <button id="bNo" type="button">Cancel</button></span>
+</footer>
+<div class="keybox" id="keybox" hidden></div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-label="Message in a bottle">
+    <h2 style="font:400 36px 'Pirata One',serif;margin:0">Message in a bottle</h2>
+    <p>Rolled inside the bottle, in the captain's hand:</p>
+    <div class="cipher">DKTDXG</div>
+    <pre data-code>int key = (int) (2.5 * 9 / 4) + 9 / 4;
+String word = decode("DKTDXG", key);
+
+public static String decode(String msg, int key)
+{
+   String alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+   String out = "";
+   for (int i = 0; i &lt; msg.length(); i++)
+   {
+      int pos = alpha.indexOf(msg.substring(i, i + 1));
+      int p = (pos + key) % 26;
+      out += alpha.substring(p, p + 1);
+   }
+   return out;
+}</pre>
+    <div class="alpha" id="alpha"></div>
+    <div class="hintrow" data-hint="bottle"></div>
+    <p style="text-align:right"><button class="b" type="button" id="bClose">Roll it back up</button></p>
   </div>
 </div>
 
 <script>
-const LIMIT = 10 * 60;
-const KEY = "csa-frq-reading-log-v1";
+{
+const LOCKS = [{"id":"dir","name":"Direction lock","type":"dir","len":4,"h":"q4taqf","traps":[{"h":"uanc50","tag":"Boundary: counted the 12-character line (> vs >=)"},{"h":"u0nqg1","tag":"indexOf: took the last * instead of the first"},{"h":"1ivocwd","tag":"Ignored the line.length() > 12 check"},{"h":"nwwh6n","tag":"Loop: kept reading after found reached 4"}]},{"id":"color","name":"Color lock","type":"color","len":4,"h":"nr6hrw","traps":[{"h":"190bad8","tag":"Used table order, not departure order"},{"h":"gtnv82","tag":"Integer division: treated 10 / 15 as 0.67"},{"h":"1mdm130","tag":"Used table order, not departure order"}]},{"id":"num","name":"Number lock","type":"num","len":3,"h":"ghysmf","traps":[{"h":"fxegmv","tag":"Arrays: forgot arr[i - 1] -= arr[i] changes the array"},{"h":"fxzl8h","tag":"Else branch: added arr[i] instead of arr[i - 1]"}]},{"id":"w5","name":"5-letter word lock","type":"word","len":5,"h":"2gq54q","traps":[{"h":"10t7yxn","tag":"Constructor chaining: missed super(n, g + s)"},{"h":"q8xyi0","tag":"Overriding: alibi() calls the Lookout’s report(), not Pirate’s"},{"h":"1942g1k","tag":"Boolean logic: misapplied the !"}]},{"id":"w6","name":"6-letter word lock","type":"word","len":6,"h":"f0y8re","traps":[{"h":"19cr52m","tag":"Casting: got key 6"},{"h":"airlg","tag":"Casting: got key 8"},{"h":"c55ro4","tag":"Shifted backward instead of forward"}]},{"id":"w7","name":"7-letter word lock","type":"word","len":7,"h":"1fd2ddh","traps":[{"h":"p4oh0o","tag":"Algorithm: started best at arr[0]"},{"h":"96nv76","tag":"Loop bounds: started at i = 0 (arr[-1] out of bounds)"},{"h":"1cv5y4q","tag":"Scope: returned gap from outside the loop"}]}];
+const KEYBLOB = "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";
 const HINTS = {
-  A: ["After <code>in.nextInt()</code> reads the 5, the Scanner is still on the first line. What does the next <code>nextLine()</code> return?",
-      "Each book line is like <code>\"The Giver,240\"</code>. <code>split(\",\")</code> gives <code>{\"The Giver\", \"240\"}</code>. Which index holds the pages, and how do you turn it into an int?"],
-  B: ["Keep two counters: <code>run</code> (the streak you're in right now) and <code>best</code> (the longest streak so far).",
-      "When a book has fewer than <code>min</code> pages, the streak is broken: set <code>run</code> back to 0. Update <code>best</code> every time <code>run</code> grows."]
+  log: 'Count every character, spaces and punctuation included. Line 4 is exactly 12 characters long. Then turn each compass letter into an arrow using the rose.',
+  manifest: 'Find each ship’s color first, then reorder by departure time. Both rum and crew are ints, so watch rum / crew.',
+  cove: 'Count gulls in the sky, barrels on the beach, palm trees with trunks, and red crabs. Shells are not on the list. And something is floating in the water: click it.',
+  scraps: 'A gap can never be negative, so what can best safely start at? arr[i - 1] only works if i starts at 1. And gap no longer exists once the loop ends.',
+  crew: 'Gunner’s constructor passes g + s to super, so check each Gunner’s real gold. Lookout overrides report(), and alibi() calls that version.',
+  bottle: 'Work the key one operator at a time, left to right: 2.5 * 9 is 22.5. Then shift each letter forward, wrapping past Z back to A.',
 };
-let st = { started: null, done: false, a: "", b: "", hintsA: 0, hintsB: 0, checks: {} };
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) st = Object.assign(st, s); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const SCRAPS = [
+  ['N', '   if (gap > best) {'], ['S', 'int best = arr[0];'], ['R', 'return best;'], ['U', '   int gap = Math.abs(arr[i] - arr[i - 1]);'],
+  ['K', 'return gap;'], ['L', 'for (int i = 1; i < arr.length; i++) {'], ['E', '   }\n}'], ['P', 'int best = 0;'], ['O', 'for (int i = 0; i < arr.length; i++) {'], ['D', '      best = gap;'],
+];
+const COLORS = { W: '#f4f1e8', R: '#c8372d', B: '#2f6fd1', Y: '#f2c230', G: '#2f9a54' };
+const CYCLE = ['W', 'R', 'B', 'Y', 'G'];
+const ARROWS = { U: '↑', D: '↓', L: '←', R: '→' };
+const TOTAL = 45 * 60000, STORE = 'stolen-map-breakout-v1';
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fnv = str => { let h = 0x811c9dc5; for (const c of new TextEncoder().encode('nullpointer|' + str)) { h ^= c; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
+const dec = (b64, key) => { const t = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const k = new TextEncoder().encode(key); return new TextDecoder().decode(t.map((x, i) => x ^ k[i % k.length])); };
+const fmt = ms => { const neg = ms < 0, s = Math.floor(Math.abs(ms) / 1000); return (neg ? '-' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-function remaining() { return st.started ? Math.max(0, LIMIT - Math.floor((Date.now() - st.started) / 1000)) : LIMIT; }
-function fmt(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+const fresh = () => ({ crew: '', start: 0, end: 0, pen: 0, tab: 'brief', open: {}, tries: {}, traps: [], hints: {}, built: [], entry: {} });
+let S = fresh();
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} };
 
-function renderHints(p) {
-  const n = st["hints" + p];
-  $("hints" + p).innerHTML = HINTS[p].slice(0, n).map((h, i) => `<div class="hint"><strong>Hint ${i + 1}.</strong> ${h}</div>`).join("");
-  const b = $("hintBtn" + p);
-  b.hidden = n >= HINTS[p].length || st.done;
-  b.textContent = n === 0 ? "Show a hint" : "Show another hint";
+function hl(code) {
+  const kw = 'int|double|boolean|String|if|else|for|while|public|private|class|static|void|return|new|extends|super|this|true|false';
+  return esc(code).replace(new RegExp('(&quot;.*?&quot;)|(\\/\\/.*$)|\\b(' + kw + ')\\b|\\b(\\d+(?:\\.\\d+)?)\\b', 'gm'), (m, st, cm, k, n) =>
+    st ? '<span class="st">' + st + '</span>' : cm ? '<span class="cm">' + cm + '</span>' : k ? '<span class="kw">' + k + '</span>' : '<span class="nm">' + n + '</span>');
 }
-function renderScore() {
-  const boxes = document.querySelectorAll(".rubric input");
-  let n = 0;
-  boxes.forEach((b, i) => { b.checked = !!st.checks[i]; if (b.checked) n++; });
-  $("score").textContent = n + " / 9";
-  const used = st.hintsA + st.hintsB;
-  $("hintNote").textContent = used ? `You used ${used} hint${used > 1 ? "s" : ""}.` : "No hints used.";
-}
-function render() {
-  const started = !!st.started;
-  $("startCard").hidden = started;
-  $("timerBar").hidden = !started || st.done;
-  $("work").hidden = !started;
-  $("results").hidden = !st.done;
-  $("ansA").value = st.a; $("ansB").value = st.b;
-  $("ansA").readOnly = $("ansB").readOnly = st.done;
-  renderHints("A"); renderHints("B");
-  if (st.done) {
-    $("mineA").textContent = st.a.trim() || "(written on paper)";
-    $("mineB").textContent = st.b.trim() || "(written on paper)";
-    $("resultsTitle").textContent = remaining() === 0 ? "Time's up. Score yourself." : "Nice work. Score yourself.";
-    renderScore();
-  }
-  tick();
-}
-function tick() {
-  if (!st.started || st.done) return;
-  const r = remaining();
-  $("clock").textContent = fmt(r);
-  $("clock").classList.toggle("low", r <= 60);
-  $("fill").style.width = (r / LIMIT * 100) + "%";
-  if (r === 0) finish();
-}
-function finish() {
-  st.a = $("ansA").value; st.b = $("ansB").value;
-  st.done = true; save(); render();
-  $("results").scrollIntoView({ behavior: "smooth", block: "start" });
-}
+document.querySelectorAll('pre[data-code]').forEach(p => { p.innerHTML = hl(p.textContent); });
+$('alpha').innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((c, i) => '<div><b>' + c + '</b>' + i + '</div>').join('');
 
-$("startBtn").addEventListener("click", () => { st.started = Date.now(); save(); render(); });
-$("doneBtn").addEventListener("click", finish);
-document.querySelectorAll("[data-hint]").forEach(b => b.addEventListener("click", () => {
-  const p = b.dataset.hint; st["hints" + p]++; save(); renderHints(p);
-}));
-["ansA", "ansB"].forEach(id => {
-  const ta = $(id);
-  ta.addEventListener("input", () => { st[id === "ansA" ? "a" : "b"] = ta.value; save(); });
-  ta.addEventListener("keydown", e => {
-    if (e.key === "Tab" && !e.shiftKey && !ta.readOnly) {
-      e.preventDefault();
-      const s = ta.selectionStart, en = ta.selectionEnd;
-      ta.value = ta.value.slice(0, s) + "    " + ta.value.slice(en);
-      ta.selectionStart = ta.selectionEnd = s + 4;
-      ta.dispatchEvent(new Event("input"));
-    }
+function drawCove() {
+  let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  let g = '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3df"/><stop offset="1" stop-color="#e8f3ea"/></linearGradient>' +
+    '<linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a8ea3"/><stop offset="1" stop-color="#1a6475"/></linearGradient>' +
+    '<g id="gull"><path d="M-22 0 Q-11 -12 0 0 Q11 -12 22 0" fill="none" stroke="#24323a" stroke-width="4" stroke-linecap="round"/></g>' +
+    '<g id="barrel"><rect x="-17" y="-24" width="34" height="48" rx="9" fill="#9a6431" stroke="#4a2e12" stroke-width="3"/><path d="M-17 -10h34M-17 10h34" stroke="#4a2e12" stroke-width="4"/></g>' +
+    '<g id="crab"><ellipse rx="18" ry="11" fill="#d1402f" stroke="#6e1b12" stroke-width="2.5"/><path d="M-16 4l-10 8M-12 8l-6 10M16 4l10 8M12 8l6 10M-12 -8l-8 -12M12 -8l8 -12" stroke="#6e1b12" stroke-width="3" stroke-linecap="round"/><circle cx="-21" cy="-21" r="6" fill="#d1402f" stroke="#6e1b12" stroke-width="2"/><circle cx="21" cy="-21" r="6" fill="#d1402f" stroke="#6e1b12" stroke-width="2"/></g>' +
+    '<g id="shell"><path d="M0 -12 L12 8 L-12 8Z" fill="#f2d6c9" stroke="#b08a7a" stroke-width="2" stroke-linejoin="round"/><path d="M0 -12V8M0 -12L6 8M0 -12L-6 8" stroke="#b08a7a" stroke-width="1.5"/></g>' +
+    '<g id="palm"><path d="M0 0 Q8 -50 -4 -100" stroke="#6b4a24" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-4 -100 q-40 -8 -56 16 q26 -26 56 -16 q-14 -40 -48 -42 q36 8 48 42 q18 -40 54 -36 q-40 4 -54 36 q44 -6 62 18 q-32 -22 -62 -18z" fill="#3f7d3a"/></g></defs>';
+  g += '<rect width="1000" height="560" fill="url(#sky)"/><circle cx="860" cy="80" r="40" fill="#fff4c6"/>';
+  [[90,70],[190,120],[300,60],[420,110],[520,50],[950,190],[700,70],[230,200],[480,180]].forEach(([x, y]) => g += '<use href="#gull" x="' + x + '" y="' + y + '"/>');
+  g += '<rect y="250" width="1000" height="200" fill="url(#sea2)"/>';
+  g += '<path d="M560 262 Q660 200 790 262Z" fill="#c9b27a"/>';
+  g += '<use href="#palm" x="640" y="258"/><use href="#palm" x="712" y="256" transform="translate(712 256) scale(.8) translate(-712 -256)"/>';
+  for (let i = 0; i < 26; i++) { const x = r() * 940 + 30, y = 290 + r() * 130; g += '<path d="M' + x.toFixed(0) + ' ' + y.toFixed(0) + ' q9 -7 18 0 t18 0" stroke="#7cc4d1" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>'; }
+  g += '<g id="bottle" tabindex="0" role="button" aria-label="Something floating in the water" transform="translate(300 380) rotate(-25)"><path d="M-26 -10 h40 q10 0 14 6 h10 v8 h-10 q-4 6 -14 6 h-40 q-8 0 -8 -10 t8 -10z" fill="#6fae8f" stroke="#2d5c45" stroke-width="2.5" opacity=".95"/><rect x="-18" y="-6" width="24" height="12" rx="2" fill="#f4e8cc"/><rect x="28" y="-4" width="8" height="8" fill="#8a5a2b"/></g>';
+  g += '<path d="M0 440 Q250 410 500 432 T1000 424 V560 H0Z" fill="#e9d29a"/><path d="M0 440 Q250 410 500 432 T1000 424" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/>';
+  [[90,500],[134,500],[178,500],[222,500],[266,500],[112,452],[156,452],[134,404]].forEach(([x, y], i) => g += '<use href="#barrel" x="' + x + '" y="' + (y + 10) + '"/>');
+  [[400,500],[520,470],[640,515],[790,480],[905,520]].forEach(([x, y]) => g += '<use href="#crab" x="' + x + '" y="' + y + '"/>');
+  [[350,530],[470,520],[580,490],[700,535],[850,535],[960,478]].forEach(([x, y]) => g += '<use href="#shell" x="' + x + '" y="' + y + '"/>');
+  $('coveSvg').innerHTML = g;
+  const open = () => { $('modal').hidden = false; S.foundBottle = true; save(); };
+  $('bottle').onclick = open; $('bottle').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+}
+$('bClose').onclick = () => { $('modal').hidden = true; };
+$('modal').onclick = e => { if (e.target === $('modal')) $('modal').hidden = true; };
+
+function renderHints() {
+  document.querySelectorAll('[data-hint]').forEach(el => {
+    const k = el.dataset.hint;
+    el.innerHTML = S.hints[k] ? '<p class="note" style="margin:0"><b>Hint card:</b> ' + esc(HINTS[k]) + '</p>'
+      : '<button class="b ghost" type="button">Read the hint card (−2:00)</button>';
+    const b = el.querySelector('button'); if (b) b.onclick = () => { if (!S.start) { go('brief'); return; } S.hints[k] = 1; S.pen += 120000; save(); renderHints(); renderStats(); };
   });
-});
-document.querySelectorAll(".rubric input").forEach((b, i) => b.addEventListener("change", () => {
-  st.checks[i] = b.checked; save(); renderScore();
-}));
-const resetBtn = $("resetBtn");
-resetBtn.addEventListener("click", () => {
-  if (resetBtn.dataset.armed) {
-    st = { started: null, done: false, a: "", b: "", hintsA: 0, hintsB: 0, checks: {} };
-    save(); delete resetBtn.dataset.armed; resetBtn.textContent = "Start over"; render(); window.scrollTo(0, 0);
-  } else {
-    resetBtn.dataset.armed = "1"; resetBtn.textContent = "Click again to erase your work";
-    setTimeout(() => { delete resetBtn.dataset.armed; resetBtn.textContent = "Start over"; }, 3000);
+}
+
+function renderScraps() {
+  const btn = ([t, c]) => '<button class="scrap" type="button" data-t="' + t + '"><span class="tag">' + t + '</span><pre>' + hl(c) + '</pre></button>';
+  $('pile').innerHTML = SCRAPS.filter(s => !S.built.includes(s[0])).map(btn).join('');
+  $('built').innerHTML = S.built.map(t => btn(SCRAPS.find(s => s[0] === t))).join('') || '<p style="margin:6px;color:var(--ink2)">Click scraps to place them here, in order.</p>';
+  document.querySelectorAll('.scrap').forEach(b => b.onclick = () => {
+    const t = b.dataset.t; S.built = S.built.includes(t) ? S.built.filter(x => x !== t) : S.built.concat(t); save(); renderScraps();
+  });
+}
+
+function lockBody(l) {
+  const e = S.entry[l.id] ?? (l.type === 'color' ? 'WWWW' : l.type === 'num' ? '000' : '');
+  if (l.type === 'dir') return '<div class="seq">' + [0, 1, 2, 3].map(i => '<i>' + (ARROWS[e[i]] || '') + '</i>').join('') + '</div>' +
+    '<div class="dpad"><span></span><button data-d="U" aria-label="Up">↑</button><span></span><button data-d="L" aria-label="Left">←</button><button data-d="X" aria-label="Clear" style="font-size:13px">clear</button><button data-d="R" aria-label="Right">→</button><span></span><button data-d="D" aria-label="Down">↓</button><span></span></div>';
+  if (l.type === 'color') return e.split('').map((c, i) => '<button class="dot" data-c="' + i + '" style="background:' + COLORS[c] + '" aria-label="Color ' + (i + 1) + '"></button>').join('');
+  if (l.type === 'num') return e.split('').map((d, i) => '<div class="wheel"><button data-w="' + i + '" data-v="1" aria-label="Up">▲</button><b>' + d + '</b><button data-w="' + i + '" data-v="-1" aria-label="Down">▼</button></div>').join('');
+  return '<input type="text" maxlength="' + l.len + '" placeholder="' + '_'.repeat(l.len) + '" autocomplete="off" spellcheck="false" value="' + esc(e) + '" aria-label="' + esc(l.name) + '">';
+}
+
+function renderLocks() {
+  $('locks').innerHTML = LOCKS.map(l => {
+    const o = S.open[l.id];
+    return '<div class="lock' + (o ? ' open' : '') + '" id="L_' + l.id + '"><h3>' + esc(l.name) + '<span>' + (o ? 'OPEN' : 'LOCKED') + '</span></h3><div class="shackle"></div>' +
+      '<div class="body">' + (o ? (l.type === 'color' ? o.split('').map(c => '<span class="dot" style="cursor:default;background:' + COLORS[c] + '"></span>').join('') : '<b style="color:var(--gold);font:600 24px JetBrains Mono,monospace;letter-spacing:.15em">' + esc(o) + '</b>') : lockBody(l)) + '</div>' +
+      (o ? '' : '<div class="acts"><p class="msg" style="margin-right:auto"></p><button class="b" type="button" data-try="' + l.id + '">Try it</button></div>') + '</div>';
+  }).join('');
+  LOCKS.forEach(l => {
+    const card = $('L_' + l.id); if (S.open[l.id]) return;
+    const set = v => { S.entry[l.id] = v; save(); };
+    card.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const e = S.entry[l.id] || ''; set(b.dataset.d === 'X' ? '' : (e + b.dataset.d).slice(-4)); renderLocks(); });
+    card.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const e = (S.entry[l.id] || 'WWWW').split(''), i = +b.dataset.c; e[i] = CYCLE[(CYCLE.indexOf(e[i]) + 1) % CYCLE.length]; set(e.join('')); renderLocks(); });
+    card.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const e = (S.entry[l.id] || '000').split(''), i = +b.dataset.w; e[i] = String((+e[i] + +b.dataset.v + 10) % 10); set(e.join('')); renderLocks(); });
+    const inp = card.querySelector('input'); if (inp) { inp.oninput = () => set(inp.value.toUpperCase()); inp.onkeydown = ev => { if (ev.key === 'Enter') tryLock(l); }; }
+    card.querySelector('[data-try]').onclick = () => tryLock(l);
+  });
+}
+
+function tryLock(l) {
+  if (!S.start) { go('brief'); return; }
+  const card = $('L_' + l.id), msg = card.querySelector('.msg');
+  const v = (S.entry[l.id] || '').toUpperCase().replace(/\s+/g, '');
+  if (v.length !== l.len) { msg.className = 'msg bad'; msg.textContent = 'Needs ' + l.len + (l.type === 'dir' ? ' moves.' : l.type === 'num' ? ' digits.' : ' letters.'); return; }
+  if (l.type === 'color' && v.includes('W')) { msg.className = 'msg bad'; msg.textContent = 'White isn’t a signal flag.'; return; }
+  const h = fnv(l.id + ':' + v);
+  S.tries[l.id] = (S.tries[l.id] || 0) + 1;
+  if (h === l.h) {
+    S.open[l.id] = l.type === 'dir' ? v.split('').map(c => ARROWS[c]).join(' ') : l.type === 'color' ? v : v;
+    if (LOCKS.every(x => S.open[x.id])) S.end = Date.now();
+    save(); render(); return;
   }
-});
-setInterval(tick, 1000);
-render();
+  const t = l.traps.find(t => t.h === h);
+  if (t && !S.traps.some(x => x.id === l.id && x.tag === t.tag)) S.traps.push({ id: l.id, tag: t.tag });
+  S.pen += 15000; save(); renderStats();
+  msg.className = 'msg bad'; msg.textContent = 'It rattles but holds. (−0:15)';
+  card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+}
+
+function renderWin() {
+  if (!S.end) { $('win').innerHTML = ''; return; }
+  const used = S.end - S.start + S.pen, left = TOTAL - used;
+  const trapList = S.traps.map(t => '<li><b>' + esc(LOCKS.find(l => l.id === t.id).name) + ':</b> ' + esc(t.tag) + '</li>').join('');
+  const tries = LOCKS.reduce((a, l) => a + (S.tries[l.id] || 1) - 1, 0);
+  $('win').innerHTML = '<div class="win"><svg viewBox="0 0 240 180" aria-hidden="true"><rect x="30" y="80" width="180" height="90" rx="10" fill="#8a5a2b" stroke="#3b2a17" stroke-width="5"/><path d="M30 80 L50 20 H190 L210 80Z" fill="#a46c33" stroke="#3b2a17" stroke-width="5"/>' +
+    '<g fill="#f2b632" stroke="#9b6a0c" stroke-width="2"><circle cx="80" cy="78" r="16"/><circle cx="112" cy="70" r="16"/><circle cx="145" cy="76" r="16"/><circle cx="170" cy="82" r="14"/><circle cx="98" cy="86" r="14"/></g><path d="M100 110h40v24h-40z" fill="#f2b632"/></svg>' +
+    '<div><h2>The chest is open!</h2><p>' + esc(S.crew) + ' recovered the map. The thief was FLINT.</p><div class="report"><div><b>' + fmt(left) + '</b><span>' + (left >= 0 ? 'Left on the tide clock' : 'Over time') + '</span></div><div><b>' + fmt(S.end - S.start) + '</b><span>Real time</span></div>' +
+    '<div><b>' + Object.keys(S.hints).length + '</b><span>Hint cards</span></div><div><b>' + tries + '</b><span>Wrong tries</span></div></div>' +
+    (trapList ? '<h3>Mistakes to debrief</h3><ul>' + trapList + '</ul>' : '<p><b>No classic mistakes caught on the locks.</b></p>') + '</div></div>';
+}
+
+function renderStats() {
+  const now = S.end || Date.now(), left = S.start ? TOTAL - (now - S.start) - S.pen : TOTAL - S.pen;
+  $('tClock').textContent = fmt(left);
+  $('stTime').classList.toggle('low', left < 5 * 60000);
+  $('tOpen').textContent = Object.keys(S.open).length + '/6';
+  $('tCrew').textContent = S.crew || 'Locks open';
+}
+
+function go(tab) { S.tab = tab; save(); renderTabs(); window.scrollTo({ top: 0 }); }
+function renderTabs() {
+  document.querySelectorAll('nav button').forEach(b => { b.classList.toggle('on', b.dataset.tab === S.tab); b.disabled = !S.start && b.dataset.tab !== 'brief'; });
+  document.querySelectorAll('[data-page]').forEach(p => p.hidden = p.dataset.page !== S.tab);
+  $('fStart').hidden = !!S.start; $('started').hidden = !S.start;
+  if (S.start) $('started').innerHTML = '<b>' + esc(S.crew) + '</b> is aboard. The tide clock is running. Open the evidence tabs above.';
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.tab));
+$('fStart').onsubmit = e => { e.preventDefault(); S.crew = $('crew').value.trim() || 'Nameless crew'; S.start = Date.now(); save(); render(); go('log'); };
+
+function render() { renderTabs(); renderHints(); renderScraps(); renderLocks(); renderWin(); renderStats(); }
+
+$('bReset').onclick = () => { $('resetAsk').hidden = false; };
+$('bNo').onclick = () => { $('resetAsk').hidden = true; };
+$('bYes').onclick = () => { S = fresh(); save(); $('resetAsk').hidden = true; render(); };
+$('bKey').onclick = () => {
+  const k = $('keybox'); if (!k.hidden) { k.hidden = true; return; } k.hidden = false;
+  k.innerHTML = '<h3>Captain’s key</h3><form class="start" id="fPin" style="margin:0"><input id="pin" placeholder="Teacher PIN" autocomplete="off" aria-label="Teacher PIN" style="flex:0 1 240px"><button class="b" type="submit" style="background:var(--gold);color:var(--ink);border-color:var(--gold)">Unlock key</button></form><p id="pinMsg"></p>';
+  $('fPin').onsubmit = e => {
+    e.preventDefault(); let txt = ''; try { txt = dec(KEYBLOB, $('pin').value.trim().toLowerCase()); } catch (err) {}
+    if (!txt.startsWith('KEY:')) { $('pinMsg').textContent = 'That PIN doesn’t fit.'; return; }
+    k.innerHTML = '<h3>Captain’s key</h3><ol>' + JSON.parse(txt.slice(4)).map(l => '<li><b>' + esc(l.name) + '</b> ← ' + esc(l.from) + ' · <code>' + esc(l.shown) + '</code><br>' + esc(l.expl) + '<small>Mistakes the lock watches for: ' + l.traps.map(esc).join(' · ') + '</small></li>').join('') + '</ol>';
+  };
+};
+
+function start(d) {
+  let v = d && d.S; if (!v) { try { v = JSON.parse(localStorage.getItem(STORE)); } catch (e) {} }
+  if (v && v.open) S = Object.assign(fresh(), v);
+  drawCove(); render(); setInterval(renderStats, 1000);
+}
+window.claude?.hot?.snapshot?.(() => ({ S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
 </script>
 
 </body></html>
